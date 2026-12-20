@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/kyleswiger/aws-deployment-tooling/compare/v1.2.0...v1.2.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **scripts:** apply-branch-ruleset keeps repo-specific checks and fails on skip ([#15](https://github.com/kyleswiger/aws-deployment-tooling/issues/15)) ([8485ded](https://github.com/kyleswiger/aws-deployment-tooling/commit/8485dedb923575a11c25944cec3445aa85899e2f))
+
 ## [1.2.0](https://github.com/kyleswiger/aws-deployment-tooling/compare/v1.1.0...v1.2.0) (2026-12-20)
 
 

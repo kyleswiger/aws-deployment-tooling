@@ -62,6 +62,7 @@ entry document (see `scripts/deploy.sh` and `scripts/run-ci.sh` in this repo).
 | `additional_aliases` | list(string) | `[]` | Extra aliases (e.g. `www.`); each is added as a SAN + alias record. |
 | `price_class` | string | `PriceClass_100` | CloudFront price class. |
 | `spa_fallback` | bool | `true` | Rewrite 403/404 to `/index.html`. |
+| `response_headers_policy_id` | string | `null` | Response headers policy for the default behavior; pass the managed `Managed-SecurityHeadersPolicy` ID for security headers. |
 | `tags` | map(string) | `{}` | Tags for taggable resources. |
 
 ## Outputs

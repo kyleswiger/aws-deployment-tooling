@@ -81,6 +81,7 @@ Previews are removed two ways, belt and braces:
 | `expire_previews_after_days` | number | `14` | Backstop expiry for `previews/` objects; `0` disables. |
 | `extra_path_behaviors` | list(object) | `[]` | Extra path-pattern behaviors from other S3 buckets (e.g. an images bucket at `/segmented/*`); shared across previews, bypasses the host router. |
 | `preview_lambda_policy_statements` | list(object) | `[]` | Data-tier IAM statements for the shared preview Lambda execution role. |
+| `response_headers_policy_id` | string | `null` | Response headers policy on every cache behavior; `null` uses the AWS managed `Managed-SecurityHeadersPolicy` (same headers as prod distributions). |
 | `tags` | map(string) | `{}` | Tags for taggable resources. |
 
 ## Outputs

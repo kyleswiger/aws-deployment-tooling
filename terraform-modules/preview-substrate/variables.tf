@@ -67,6 +67,23 @@ variable "extra_path_behaviors" {
   default = []
 }
 
+variable "response_headers_policy_id" {
+  description = <<-EOT
+    CloudFront response headers policy ID attached to every cache behavior of
+    the preview distribution. null (default) uses the AWS managed
+    "Managed-SecurityHeadersPolicy", matching what prod distributions send so
+    security-header e2e assertions behave the same on previews. Pass your own
+    policy ID (e.g. one that adds a CSP) to override.
+  EOT
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.response_headers_policy_id == null ? true : length(trimspace(var.response_headers_policy_id)) > 0
+    error_message = "response_headers_policy_id must be null (managed security headers policy) or a non-empty policy ID."
+  }
+}
+
 variable "tags" {
   description = "Tags applied to taggable resources."
   type        = map(string)

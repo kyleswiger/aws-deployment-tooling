@@ -56,6 +56,10 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods         = ["GET", "HEAD"]
     cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
     compress               = true
+
+    # null leaves the behavior without a response headers policy (the default,
+    # so existing consumers see no plan change).
+    response_headers_policy_id = var.response_headers_policy_id
   }
 
   # SPA routing: send S3 403/404 back as the app shell so the client router owns

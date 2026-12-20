@@ -41,3 +41,20 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "response_headers_policy_id" {
+  description = <<-EOT
+    Optional CloudFront response headers policy ID for the default cache
+    behavior. null (default) attaches none. To send HSTS, nosniff, frame and
+    referrer headers, pass the AWS managed policy:
+    data.aws_cloudfront_response_headers_policy.<name>.id with
+    name = "Managed-SecurityHeadersPolicy".
+  EOT
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.response_headers_policy_id == null ? true : length(trimspace(var.response_headers_policy_id)) > 0
+    error_message = "response_headers_policy_id must be null or a non-empty policy ID."
+  }
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/kyleswiger/aws-deployment-tooling/compare/v1.1.0...v1.2.0) (2026-12-20)
+
+
+### Features
+
+* **preview-substrate:** security response headers on previews; static-site headers input; Terraform CI ([#12](https://github.com/kyleswiger/aws-deployment-tooling/issues/12)) ([0673699](https://github.com/kyleswiger/aws-deployment-tooling/commit/0673699316da7af8b611c730d9e2913f3536e33b))
+
 ## [1.1.0](https://github.com/kyleswiger/aws-deployment-tooling/compare/v1.0.0...v1.1.0) (2026-09-24)
 
 

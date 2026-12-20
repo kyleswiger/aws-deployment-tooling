@@ -121,6 +121,21 @@ data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }
 
+# Same security headers prod distributions send (HSTS, X-Content-Type-Options,
+# X-Frame-Options, Referrer-Policy, X-XSS-Protection), so e2e suites that
+# assert them pass on previews too. Only looked up when not overridden.
+data "aws_cloudfront_response_headers_policy" "security" {
+  count = var.response_headers_policy_id == null ? 1 : 0
+  name  = "Managed-SecurityHeadersPolicy"
+}
+
+locals {
+  response_headers_policy_id = coalesce(
+    var.response_headers_policy_id,
+    one(data.aws_cloudfront_response_headers_policy.security[*].id),
+  )
+}
+
 resource "aws_cloudfront_distribution" "previews" {
   enabled         = true
   is_ipv6_enabled = true
@@ -147,23 +162,25 @@ resource "aws_cloudfront_distribution" "previews" {
   dynamic "ordered_cache_behavior" {
     for_each = { for i, b in var.extra_path_behaviors : i => b }
     content {
-      path_pattern           = ordered_cache_behavior.value.path_pattern
-      target_origin_id       = "s3-extra-${ordered_cache_behavior.key}"
-      viewer_protocol_policy = "redirect-to-https"
-      allowed_methods        = ["GET", "HEAD"]
-      cached_methods         = ["GET", "HEAD"]
-      cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
-      compress               = true
+      path_pattern               = ordered_cache_behavior.value.path_pattern
+      target_origin_id           = "s3-extra-${ordered_cache_behavior.key}"
+      viewer_protocol_policy     = "redirect-to-https"
+      allowed_methods            = ["GET", "HEAD"]
+      cached_methods             = ["GET", "HEAD"]
+      cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+      response_headers_policy_id = local.response_headers_policy_id
+      compress                   = true
     }
   }
 
   default_cache_behavior {
-    target_origin_id       = "s3-previews"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
-    compress               = true
+    target_origin_id           = "s3-previews"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+    response_headers_policy_id = local.response_headers_policy_id
+    compress                   = true
 
     function_association {
       event_type   = "viewer-request"

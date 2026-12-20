@@ -1,0 +1,89 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Offline tests use override_during, which needs Terraform >= 1.11.
+  TERRAFORM_VERSION: "1.17.3"
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.list.outputs.modules }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        name: List module directories
+        run: |
+          modules=$(find terraform-modules -mindepth 1 -maxdepth 1 -type d | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "modules=$modules" >> "$GITHUB_OUTPUT"
+          echo "$modules"
+
+  validate:
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.discover.outputs.modules) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: terraform init
+        run: terraform init -backend=false -input=false
+      - name: terraform validate
+        run: terraform validate
+      # Only tests/offline/ runs here: those use mock providers and need no
+      # AWS credentials. Any other test directory is left to local runs.
+      - name: terraform test (offline)
+        run: |
+          if compgen -G "tests/offline/*.tftest.hcl" > /dev/null; then
+            terraform test -test-directory=tests/offline
+          else
+            echo "No offline tests in this module"
+          fi
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash -n
+        run: for f in scripts/*.sh; do bash -n "$f"; done
+      # Errors only for now: existing scripts carry warnings (SC2034, SC1090,
+      # SC2337) to be fixed separately before tightening the severity.
+      - name: shellcheck
+        run: |
+          if command -v shellcheck > /dev/null; then
+            shellcheck --version
+            shellcheck --severity=error scripts/*.sh
+          else
+            echo "shellcheck not installed on runner; skipping"
+          fi
